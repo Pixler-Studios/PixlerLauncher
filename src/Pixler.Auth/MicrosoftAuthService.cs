@@ -2,6 +2,7 @@ using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using Microsoft.Extensions.Logging;
 
 namespace Pixler.Auth;
 
@@ -59,11 +60,19 @@ public sealed class MicrosoftAuthService : IMicrosoftAuthService
     private const string TokenEndpoint = "https://login.microsoftonline.com/consumers/oauth2/v2.0/token";
     private const string Scope = "XboxLive.signin offline_access";
 
-    private readonly HttpClient _http;
+    /// <summary>
+    /// Xbox Live expects PascalCase property names (Properties, RelyingParty, TokenType, ...),
+    /// so the web defaults (camelCase) used by PostAsJsonAsync must not be applied.
+    /// </summary>
+    private static readonly JsonSerializerOptions XboxJsonOptions = new() { PropertyNamingPolicy = null };
 
-    public MicrosoftAuthService(HttpClient http)
+    private readonly HttpClient _http;
+    private readonly ILogger<MicrosoftAuthService>? _logger;
+
+    public MicrosoftAuthService(HttpClient http, ILogger<MicrosoftAuthService>? logger = null)
     {
         _http = http;
+        _logger = logger;
     }
 
     public static bool IsConfigured() => !string.IsNullOrWhiteSpace(ClientId) && Guid.TryParse(ClientId.Trim(), out _);
@@ -271,10 +280,11 @@ public sealed class MicrosoftAuthService : IMicrosoftAuthService
             TokenType = "JWT",
         };
 
-        using var response = await _http.PostAsJsonAsync("https://user.auth.xboxlive.com/user/authenticate", payload, cancellationToken).ConfigureAwait(false);
+        using var response = await PostXboxAsync("https://user.auth.xboxlive.com/user/authenticate", payload, cancellationToken).ConfigureAwait(false);
         var body = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
         if (!response.IsSuccessStatusCode)
         {
+            LogXboxError("Xbox Live user authentication", response, body);
             throw new MicrosoftAuthException("Xbox Live rejected the Microsoft sign-in. Try signing in again.", inner: new InvalidOperationException(body));
         }
 
@@ -300,8 +310,13 @@ public sealed class MicrosoftAuthService : IMicrosoftAuthService
             TokenType = "JWT",
         };
 
-        using var response = await _http.PostAsJsonAsync("https://xsts.auth.xboxlive.com/xsts/authorize", payload, cancellationToken).ConfigureAwait(false);
+        using var response = await PostXboxAsync("https://xsts.auth.xboxlive.com/xsts/authorize", payload, cancellationToken).ConfigureAwait(false);
         var body = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
+        if (!response.IsSuccessStatusCode)
+        {
+            LogXboxError("Xbox Live XSTS authorization", response, body);
+        }
+
         if ((int)response.StatusCode == 401)
         {
             throw new MicrosoftAuthException(DescribeXstsError(body));
@@ -339,6 +354,25 @@ public sealed class MicrosoftAuthService : IMicrosoftAuthService
         return (
             root.GetProperty("access_token").GetString() ?? throw new MicrosoftAuthException("Minecraft returned no access token."),
             root.TryGetProperty("expires_in", out var expires) ? expires.GetInt32() : 86400);
+    }
+
+    private async Task<HttpResponseMessage> PostXboxAsync(string url, object payload, CancellationToken cancellationToken)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Post, url)
+        {
+            Content = JsonContent.Create(payload, payload.GetType(), options: XboxJsonOptions),
+        };
+        request.Headers.Add("x-xbl-contract-version", "1");
+        return await _http.SendAsync(request, cancellationToken).ConfigureAwait(false);
+    }
+
+    private void LogXboxError(string step, HttpResponseMessage response, string body)
+    {
+        _logger?.LogWarning(
+            "{Step} failed with HTTP {StatusCode}. Response body: {Body}",
+            step,
+            (int)response.StatusCode,
+            string.IsNullOrWhiteSpace(body) ? "(empty)" : body);
     }
 
     private static string DescribeXstsError(string body)
