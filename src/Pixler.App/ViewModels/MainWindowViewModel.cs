@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
+using Avalonia.Controls;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -42,6 +43,7 @@ public partial class MainWindowViewModel : ViewModelBase, IShell
     private TaskCompletionSource<InstanceViewModel?>? _createTcs;
     private TaskCompletionSource<bool>? _confirmTcs;
     private bool _initialized;
+    private Window? _window;
 
     public MainWindowViewModel(
         IAppPaths paths,
@@ -96,8 +98,11 @@ public partial class MainWindowViewModel : ViewModelBase, IShell
         _currentPage = HomePage;
         SelectedMinecraftVersion = string.Empty;
         StatusText = "Welcome to Pixler.";
+        WindowTransparencyEnabled = _configService.Current.Ui.EnableWindowTransparency;
+        WindowOpacity = _configService.Current.Ui.WindowOpacity;
         BuildPalette();
         UpdateNavFlags();
+        ApplyWindowVisuals();
     }
 
     public static string Title => "Pixler Launcher";
@@ -119,6 +124,41 @@ public partial class MainWindowViewModel : ViewModelBase, IShell
 
     public IConfigService Config => _configService;
     public IAppPaths Paths => _paths;
+
+    public bool WindowTransparencyEnabled { get; private set; } = true;
+    public double WindowOpacity { get; private set; } = 0.88;
+
+    public void SetWindow(Window? window) => _window = window;
+
+    public void ApplyWindowVisuals()
+    {
+        var window = _window;
+        if (window is null)
+        {
+            return;
+        }
+
+        window.Opacity = WindowTransparencyEnabled ? Math.Clamp(WindowOpacity, 0.5, 1.0) : 1.0;
+        window.TransparencyLevelHint = WindowTransparencyEnabled
+            ? new WindowTransparencyLevel[] { WindowTransparencyLevel.Transparent }
+            : Array.Empty<WindowTransparencyLevel>();
+    }
+
+    public void SetWindowTransparencyEnabled(bool value)
+    {
+        WindowTransparencyEnabled = value;
+        Config.Current.Ui.EnableWindowTransparency = value;
+        _ = SaveConfigAsync();
+        ApplyWindowVisuals();
+    }
+
+    public void SetWindowOpacity(double value)
+    {
+        WindowOpacity = Math.Clamp(value, 0.5, 1.0);
+        Config.Current.Ui.WindowOpacity = WindowOpacity;
+        _ = SaveConfigAsync();
+        ApplyWindowVisuals();
+    }
 
     private PageViewModel _currentPage;
     public PageViewModel CurrentPage
@@ -714,6 +754,12 @@ public partial class MainWindowViewModel : ViewModelBase, IShell
             OnboardingStep--;
             RaiseOnboardingFlags();
         }
+    }
+
+    [RelayCommand]
+    private void OnboardingSignIn()
+    {
+        Navigate("Accounts");
     }
 
     [RelayCommand]

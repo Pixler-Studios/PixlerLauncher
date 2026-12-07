@@ -260,10 +260,10 @@
 
                     <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
                         <Button Command="{Binding CancelCreateInstanceCommand}" Content="Cancel" />
-                        <Button Classes="primary" Command="{Binding ConfirmCreateInstanceCommand}">
-                            <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Button Classes="primary create" Command="{Binding ConfirmCreateInstanceCommand}">
+                            <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
                                 <PathIcon Data="{DynamicResource Icon.Plus}" Width="14" Height="14" Foreground="{DynamicResource TextOnAccentBrush}" />
-                                <TextBlock Text="Create instance" Foreground="{DynamicResource TextOnAccentBrush}" />
+                                <TextBlock Text="Create instance" Foreground="{DynamicResource TextOnAccentBrush}" TextAlignment="Center" />
                             </StackPanel>
                         </Button>
                     </StackPanel>
@@ -318,6 +318,7 @@
                         <StackPanel Spacing="8">
                             <TextBlock Text="Your worlds stay yours." FontWeight="SemiBold" />
                             <TextBlock Classes="secondary" Text="Add your Microsoft account and create your first instance whenever you are ready. You can always do both later from the sidebar." TextWrapping="Wrap" />
+                            <Button Command="{Binding OnboardingSignInCommand}" Classes="primary" IsVisible="{Binding !IsSignedIn}" Content="Sign in with Microsoft" />
                         </StackPanel>
                     </Border>
 

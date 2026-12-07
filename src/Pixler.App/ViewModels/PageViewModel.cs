@@ -64,6 +64,16 @@ public interface IShell
     void ApplyTheme();
     Task SaveConfigAsync();
     Task LaunchAsync();
+
+    /// <summary>Whether the window may use per-pixel transparency (Windows / Wayland / X11 where supported).</summary>
+    bool WindowTransparencyEnabled { get; }
+
+    /// <summary>Window opacity multiplier (0..1).</summary>
+    double WindowOpacity { get; }
+
+    void ApplyWindowVisuals();
+    void SetWindowTransparencyEnabled(bool value);
+    void SetWindowOpacity(double value);
 }
 
 public sealed class AccountViewModel

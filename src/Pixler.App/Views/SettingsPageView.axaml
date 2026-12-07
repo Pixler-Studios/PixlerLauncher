@@ -54,6 +54,18 @@
                 </Border>
             </Grid>
 
+            <Grid ColumnDefinitions="*,Auto">
+                <StackPanel Spacing="4">
+                    <TextBlock Text="Window appearance" FontSize="16" FontWeight="SemiBold" />
+                    <TextBlock Text="Transparency applies on Windows, Wayland and X11 where the compositor allows it. The window is a little transparent by default." Classes="caption" TextWrapping="Wrap" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                    <ToggleSwitch IsChecked="{Binding WindowTransparencyEnabled}" Content="Enable window transparency" />
+                    <Slider Minimum="0.5" Maximum="1" TickFrequency="0.05" Value="{Binding WindowOpacity}" Width="160" />
+                    <TextBlock Text="{Binding WindowOpacity, StringFormat='{}{0:0.00} opacity'}" Classes="caption" VerticalAlignment="Center" />
+                </StackPanel>
+            </Grid>
+
             <!-- Java -->
             <Border Background="{DynamicResource Surface1Brush}" BorderBrush="{DynamicResource StrokeBrush}" BorderThickness="1" CornerRadius="18" Padding="20">
                 <StackPanel Spacing="14">

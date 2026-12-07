@@ -71,6 +71,8 @@ public partial class MainWindow : Window
         if (_viewModel is not null)
         {
             _viewModel.PropertyChanged += OnViewModelPropertyChanged;
+            _viewModel.SetWindow(this);
+            _viewModel.ApplyWindowVisuals();
         }
     }
 
@@ -83,6 +85,14 @@ public partial class MainWindow : Window
 
         switch (e.PropertyName)
         {
+            case nameof(MainWindowViewModel.WindowTransparencyEnabled):
+                ApplyWindowVisuals();
+                break;
+
+            case nameof(MainWindowViewModel.WindowOpacity):
+                ApplyWindowVisuals();
+                break;
+
             case nameof(MainWindowViewModel.CurrentPage):
                 ApplyPageTransition();
                 break;
@@ -118,6 +128,16 @@ public partial class MainWindow : Window
         {
             fade,
         };
+    }
+
+    private void ApplyWindowVisuals()
+    {
+        var enabled = _viewModel?.WindowTransparencyEnabled ?? true;
+        var opacity = _viewModel?.WindowOpacity ?? 0.88;
+        Opacity = enabled ? Math.Clamp(opacity, 0.5, 1.0) : 1.0;
+        TransparencyLevelHint = enabled
+            ? new WindowTransparencyLevel[] { WindowTransparencyLevel.Transparent }
+            : Array.Empty<WindowTransparencyLevel>();
     }
 
     private void OnWindowKeyDown(object? sender, KeyEventArgs e)

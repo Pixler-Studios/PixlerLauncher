@@ -58,6 +58,22 @@ public partial class SettingsPageViewModel : PageViewModel
     public partial double AnimationSpeed { get; set; } = 1.0;
 
     [ObservableProperty]
+    public partial bool WindowTransparencyEnabled { get; set; } = true;
+
+    [ObservableProperty]
+    public partial double WindowOpacity { get; set; } = 0.88;
+
+    partial void OnWindowTransparencyEnabledChanged(bool value)
+    {
+        _shell.SetWindowTransparencyEnabled(value);
+    }
+
+    partial void OnWindowOpacityChanged(double value)
+    {
+        _shell.SetWindowOpacity(Math.Clamp(value, 0.5, 1.0));
+    }
+
+    [ObservableProperty]
     public partial string JavaMode { get; set; } = "auto";
 
     [ObservableProperty]
@@ -227,6 +243,8 @@ public partial class SettingsPageViewModel : PageViewModel
         LibraryView = config.Ui.LibraryView;
         AnimationPreset = config.Animations.Preset;
         AnimationSpeed = config.Animations.SpeedMultiplier;
+        WindowTransparencyEnabled = config.Ui.EnableWindowTransparency;
+        WindowOpacity = config.Ui.WindowOpacity;
         JavaMode = config.Java.Mode;
         AutoDownloadJava = config.Java.AutoDownload;
         JavaPath = config.Java.CustomJavaPath ?? string.Empty;

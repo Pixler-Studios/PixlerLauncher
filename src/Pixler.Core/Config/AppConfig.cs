@@ -35,6 +35,12 @@ public sealed class UiConfig
     public string LastPage { get; set; } = "Home";
     public double WindowWidth { get; set; } = 1280;
     public double WindowHeight { get; set; } = 760;
+
+    /// <summary>Whether the window may use per-pixel transparency (Windows / Wayland / X11 where supported).</summary>
+    public bool EnableWindowTransparency { get; set; } = true;
+
+    /// <summary>Window opacity multiplier (0..1). 1 is opaque; values below 1 give a slightly transparent glass window.</summary>
+    public double WindowOpacity { get; set; } = 0.88;
 }
 
 public sealed class AnimationConfig

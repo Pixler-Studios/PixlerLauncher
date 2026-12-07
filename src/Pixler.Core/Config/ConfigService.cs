@@ -77,6 +77,7 @@ public sealed class ConfigService : IConfigService
         config.Ui.LastPage = string.IsNullOrWhiteSpace(config.Ui.LastPage) ? "Home" : config.Ui.LastPage;
         config.Ui.WindowWidth = Math.Clamp(config.Ui.WindowWidth, 960, 10000);
         config.Ui.WindowHeight = Math.Clamp(config.Ui.WindowHeight, 600, 10000);
+        config.Ui.WindowOpacity = Math.Clamp(config.Ui.WindowOpacity, 0.5, 1.0);
 
         config.Animations.Preset = config.Animations.Preset switch
         {
