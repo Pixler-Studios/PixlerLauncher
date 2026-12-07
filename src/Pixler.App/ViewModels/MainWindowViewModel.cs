@@ -296,6 +296,9 @@ public partial class MainWindowViewModel : ViewModelBase, IShell
     public IReadOnlyList<string> Loaders { get; } = ["Vanilla", "Fabric", "Quilt"];
 
     [ObservableProperty]
+    public partial string NewInstanceModpack { get; set; } = string.Empty;
+
+    [ObservableProperty]
     public partial bool IsConfirmVisible { get; set; }
 
     [ObservableProperty]
@@ -602,6 +605,7 @@ public partial class MainWindowViewModel : ViewModelBase, IShell
             : suggestedName!;
         NewLoader = "Vanilla";
         NewLoaderVersion = null;
+        NewInstanceModpack = string.Empty;
         CreateInstanceError = string.Empty;
 
         if (!string.IsNullOrWhiteSpace(SelectedInstance?.MinecraftVersion))
@@ -682,6 +686,11 @@ public partial class MainWindowViewModel : ViewModelBase, IShell
                 string.IsNullOrWhiteSpace(NewLoader) ? "Vanilla" : NewLoader,
                 string.IsNullOrWhiteSpace(NewLoaderVersion) ? null : NewLoaderVersion.Trim()).ConfigureAwait(true);
 
+            if (!string.IsNullOrWhiteSpace(NewInstanceModpack))
+            {
+                await InstallModpackAsync(instance, NewInstanceModpack).ConfigureAwait(true);
+            }
+
             IsCreateInstanceVisible = false;
             _createTcs?.TrySetResult(instance);
             _createTcs = null;
@@ -690,6 +699,36 @@ public partial class MainWindowViewModel : ViewModelBase, IShell
         catch (Exception ex)
         {
             CreateInstanceError = ex.Message;
+        }
+    }
+
+    private async Task InstallModpackAsync(InstanceViewModel instance, string modpackName)
+    {
+        CreateInstanceError = string.Empty;
+        try
+        {
+            var search = await _modrinth.SearchAsync(new ContentSearchQuery(modpackName.Trim(), ContentKind.Modpack)).ConfigureAwait(true);
+            var project = search.Items.FirstOrDefault();
+            if (project is null)
+            {
+                CreateInstanceError = $"No modpack named '{modpackName.Trim()}' was found on Modrinth.";
+                return;
+            }
+
+            var versions = await _modrinth.GetVersionsAsync(project).ConfigureAwait(true);
+            var packVersion = versions.FirstOrDefault(v => v.Kind == ContentKind.Modpack);
+            if (packVersion is null)
+            {
+                CreateInstanceError = $"'{project.Name}' has no downloadable modpack version.";
+                return;
+            }
+
+            await _installer.InstallAsync(project, packVersion, instance.Model).ConfigureAwait(true);
+            ShowToast($"{project.Name} installed into {instance.Name}.", ToastKind.Success);
+        }
+        catch (Exception ex)
+        {
+            CreateInstanceError = $"Modpack install failed: {ex.Message}";
         }
     }
 

@@ -117,7 +117,7 @@
                                     <ProgressBar Width="90" Height="6" Minimum="0" Maximum="1" Value="{Binding LaunchFraction}" VerticalAlignment="Center" />
                                     <TextBlock Text="{Binding LaunchStatus}" Classes="caption" VerticalAlignment="Center" MaxWidth="160" TextTrimming="CharacterEllipsis" />
                                 </StackPanel>
-                                <Button Command="{Binding GoToPageCommand}" CommandParameter="Accounts" CornerRadius="999" Padding="8,6" Background="{DynamicResource Surface2Brush}">
+                                <Button Command="{Binding GoToPageCommand}" CommandParameter="Accounts" CornerRadius="12" Padding="8,6" Background="{DynamicResource Surface2Brush}">
                                     <StackPanel Orientation="Horizontal" Spacing="8">
                                         <Border Width="26" Height="26" CornerRadius="13" Background="{DynamicResource AccentSoftBrush}">
                                             <TextBlock Text="{Binding AccountInitial}" FontWeight="Bold" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center" />
@@ -252,6 +252,11 @@
                     <StackPanel Spacing="6" IsVisible="{Binding ShowLoaderVersion}">
                         <TextBlock Text="Loader version (optional)" Classes="caption" />
                         <TextBox Text="{Binding NewLoaderVersion}" PlaceholderText="latest" />
+                    </StackPanel>
+
+                    <StackPanel Spacing="6">
+                        <TextBlock Text="Modpack (optional)" Classes="caption" />
+                        <TextBox Text="{Binding NewInstanceModpack}" PlaceholderText="e.g. All the Mods 9" />
                     </StackPanel>
 
                     <TextBlock Text="{Binding LoaderHint}" Classes="caption" TextWrapping="Wrap" />
