@@ -196,7 +196,7 @@
         </ItemsControl>
 
         <!-- Command palette -->
-        <Grid IsVisible="{Binding IsCommandPaletteVisible}" Background="{DynamicResource ScrimBrush}">
+        <Grid x:Name="CommandPaletteOverlay" IsVisible="{Binding IsCommandPaletteVisible}" Background="{DynamicResource ScrimBrush}" Opacity="0">
             <Border Width="620" MaxHeight="520" VerticalAlignment="Top" Margin="0,120,0,0"
                     Background="{DynamicResource SurfaceSolidBrush}" BorderBrush="{DynamicResource StrokeStrongBrush}" BorderThickness="1"
                     CornerRadius="{DynamicResource Radius.Island}" Padding="14" BoxShadow="0 18 50 0 #55000000">
@@ -224,7 +224,7 @@
         </Grid>
 
         <!-- Create instance -->
-        <Grid IsVisible="{Binding IsCreateInstanceVisible}" Background="{DynamicResource ScrimBrush}">
+        <Grid x:Name="CreateInstanceOverlay" IsVisible="{Binding IsCreateInstanceVisible}" Background="{DynamicResource ScrimBrush}" Opacity="0">
             <Border Width="520" VerticalAlignment="Center" Background="{DynamicResource SurfaceSolidBrush}" BorderBrush="{DynamicResource StrokeStrongBrush}" BorderThickness="1"
                     CornerRadius="{DynamicResource Radius.Island}" Padding="24" BoxShadow="0 18 50 0 #55000000">
                 <StackPanel Spacing="16">
@@ -272,7 +272,7 @@
         </Grid>
 
         <!-- Confirm dialog -->
-        <Grid IsVisible="{Binding IsConfirmVisible}" Background="{DynamicResource ScrimBrush}">
+        <Grid x:Name="ConfirmOverlay" IsVisible="{Binding IsConfirmVisible}" Background="{DynamicResource ScrimBrush}" Opacity="0">
             <Border Width="440" VerticalAlignment="Center" Background="{DynamicResource SurfaceSolidBrush}" BorderBrush="{DynamicResource StrokeStrongBrush}" BorderThickness="1"
                     CornerRadius="{DynamicResource Radius.Island}" Padding="24" BoxShadow="0 18 50 0 #55000000">
                 <StackPanel Spacing="14">
@@ -287,7 +287,7 @@
         </Grid>
 
         <!-- Onboarding -->
-        <Grid IsVisible="{Binding IsOnboardingVisible}" Background="{DynamicResource ScrimBrush}">
+        <Grid x:Name="OnboardingOverlay" IsVisible="{Binding IsOnboardingVisible}" Background="{DynamicResource ScrimBrush}" Opacity="0">
             <Border Width="600" VerticalAlignment="Center" Background="{DynamicResource SurfaceSolidBrush}" BorderBrush="{DynamicResource StrokeStrongBrush}" BorderThickness="1"
                     CornerRadius="{DynamicResource Radius.Island}" Padding="30" BoxShadow="0 18 50 0 #55000000">
                 <StackPanel Spacing="22">

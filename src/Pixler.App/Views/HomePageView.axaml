@@ -109,7 +109,12 @@
                                 <TextBlock Text="Your details" FontSize="18" FontWeight="SemiBold" />
                                 <TextBlock Text="{Binding LibraryCountText}" Classes="caption" />
                             </StackPanel>
-                            <Button Grid.Column="1" Classes="ghost" Command="{Binding OpenLibraryCommand}" Content="Open library" />
+                            <Button Grid.Column="1" Classes="ghost" Command="{Binding OpenLibraryCommand}">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <PathIcon Data="{DynamicResource Icon.Library}" Width="16" Height="16" />
+                                    <TextBlock Text="Open library" />
+                                </StackPanel>
+                            </Button>
                         </Grid>
 
                         <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="16" RowSpacing="14">

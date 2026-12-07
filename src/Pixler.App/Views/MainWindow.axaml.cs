@@ -97,19 +97,59 @@ public partial class MainWindow : Window
                 ApplyPageTransition();
                 break;
 
-            case nameof(MainWindowViewModel.IsCommandPaletteVisible) when _viewModel.IsCommandPaletteVisible:
-                Dispatcher.UIThread.Post(() =>
+            case nameof(MainWindowViewModel.IsCommandPaletteVisible):
+                if (_viewModel.IsCommandPaletteVisible)
                 {
-                    PaletteSearch.Focus();
-                    PaletteSearch.SelectAll();
-                });
+                    ShowOverlay(CommandPaletteOverlay);
+                    Dispatcher.UIThread.Post(() =>
+                    {
+                        PaletteSearch.Focus();
+                        PaletteSearch.SelectAll();
+                    });
+                }
+                else
+                {
+                    HideOverlay(CommandPaletteOverlay);
+                }
+
                 break;
-            case nameof(MainWindowViewModel.IsCreateInstanceVisible) when _viewModel.IsCreateInstanceVisible:
-                Dispatcher.UIThread.Post(() =>
+            case nameof(MainWindowViewModel.IsCreateInstanceVisible):
+                if (_viewModel.IsCreateInstanceVisible)
                 {
-                    CreateNameBox.Focus();
-                    CreateNameBox.SelectAll();
-                });
+                    ShowOverlay(CreateInstanceOverlay);
+                    Dispatcher.UIThread.Post(() =>
+                    {
+                        CreateNameBox.Focus();
+                        CreateNameBox.SelectAll();
+                    });
+                }
+                else
+                {
+                    HideOverlay(CreateInstanceOverlay);
+                }
+
+                break;
+            case nameof(MainWindowViewModel.IsConfirmVisible):
+                if (_viewModel.IsConfirmVisible)
+                {
+                    ShowOverlay(ConfirmOverlay);
+                }
+                else
+                {
+                    HideOverlay(ConfirmOverlay);
+                }
+
+                break;
+            case nameof(MainWindowViewModel.IsOnboardingVisible):
+                if (_viewModel.IsOnboardingVisible)
+                {
+                    ShowOverlay(OnboardingOverlay);
+                }
+                else
+                {
+                    HideOverlay(OnboardingOverlay);
+                }
+
                 break;
         }
     }
@@ -121,12 +161,61 @@ public partial class MainWindow : Window
             return;
         }
 
-        var fade = new Avalonia.Animation.DoubleTransition();
-        fade.Duration = TimeSpan.FromMilliseconds(200);
-        fade.Property = Avalonia.Layout.Layoutable.OpacityProperty;
+        var config = _viewModel?.Config.Current;
+        var preset = config?.Animations.Preset ?? "Smooth";
+        var speed = config?.Animations.SpeedMultiplier > 0 ? config.Animations.SpeedMultiplier : 1.0;
+        var respectReducedMotion = config?.Animations.RespectReducedMotion ?? true;
+
+        var duration = preset switch
+        {
+            "Off" => TimeSpan.Zero,
+            "Expressive" => TimeSpan.FromMilliseconds(Math.Max(60, 320 * speed)),
+            _ => TimeSpan.FromMilliseconds(Math.Max(60, 200 * speed)),
+        };
+
+        if (!respectReducedMotion || duration <= TimeSpan.Zero)
+        {
+            PageHost.Transitions = new Avalonia.Animation.Transitions();
+            return;
+        }
+
         PageHost.Transitions = new Avalonia.Animation.Transitions
         {
-            fade,
+            new Avalonia.Animation.DoubleTransition { Duration = duration, Property = Avalonia.Layout.Layoutable.OpacityProperty },
+        };
+    }
+
+    private static void ApplyOverlayTransition(Avalonia.Layout.Layoutable overlay, TimeSpan duration)
+    {
+        overlay.Transitions = new Avalonia.Animation.Transitions
+        {
+            new Avalonia.Animation.DoubleTransition { Duration = duration, Property = Avalonia.Layout.Layoutable.OpacityProperty },
+        };
+    }
+
+    private void ShowOverlay(Avalonia.Layout.Layoutable overlay)
+    {
+        ApplyOverlayTransition(overlay, GetOverlayDuration());
+        overlay.Opacity = 1;
+    }
+
+    private void HideOverlay(Avalonia.Layout.Layoutable overlay)
+    {
+        ApplyOverlayTransition(overlay, GetOverlayDuration());
+        overlay.Opacity = 0;
+    }
+
+    private TimeSpan GetOverlayDuration()
+    {
+        var config = _viewModel?.Config.Current;
+        var preset = config?.Animations.Preset ?? "Smooth";
+        var speed = config?.Animations.SpeedMultiplier > 0 ? config.Animations.SpeedMultiplier : 1.0;
+
+        return preset switch
+        {
+            "Off" => TimeSpan.Zero,
+            "Expressive" => TimeSpan.FromMilliseconds(Math.Max(60, 320 * speed)),
+            _ => TimeSpan.FromMilliseconds(Math.Max(60, 200 * speed)),
         };
     }
 

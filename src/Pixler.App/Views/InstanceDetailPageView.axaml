@@ -19,7 +19,12 @@
                         </Border.Background>
                     </Border>
                     <Grid Margin="24" RowDefinitions="Auto,*,Auto">
-                        <Button Classes="ghost" HorizontalAlignment="Left" Command="{Binding BackCommand}" Content="Back to library" />
+                        <Button Classes="ghost" HorizontalAlignment="Left" Command="{Binding BackCommand}">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <PathIcon Data="{DynamicResource Icon.Library}" Width="16" Height="16" />
+                                <TextBlock Text="Back to library" />
+                            </StackPanel>
+                        </Button>
                         <StackPanel Grid.Row="1" Spacing="4" VerticalAlignment="Center">
                             <TextBlock Text="{Binding TitleText}" FontFamily="{DynamicResource Font.Display}" FontSize="40" FontWeight="ExtraBold" LetterSpacing="-1" TextWrapping="Wrap" />
                             <TextBlock Text="{Binding Subtitle}" Classes="secondary" FontSize="14" />
